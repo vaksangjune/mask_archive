@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M.A.S.K : 페르소나와 은폐의 미학 — Deconstructed Mask Web</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Noto Sans KR, Noto Serif KR, Playfair Display, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Noto+Sans+KR:wght@300;400;500;700;900&family=Noto+Serif+KR:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#050505',
+            charcoal: '#0B0B0C',
+            paper: '#F4F4F0',
+            maskRed: '#D91E2A',
+            maskLime: '#A3BD0D',
+            maskBlue: '#1A2BFF',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'sans-serif'],
+            serif: ['"Noto Serif KR"', '"Playfair Display"', 'serif'],
+            display: ['"Playfair Display"', '"Noto Serif KR"', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+            ahnsangsoo: ['"안상수체"', '"AhnSangSoo2012"', '"AhnSangSoo"', '"AGAhnSangSoo"', '"Noto Sans KR"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 안상수체 (Ahn Sang-soo) local font declarations with clean geometric Korean fallback */
+    @font-face {
+      font-family: 'AhnSangSoo';
+      src: local('안상수체'),
+           local('AhnSangSoo2012'),
+           local('AhnSangSoo2012-Regular'),
+           local('AhnSangSoo'),
+           local('AGAhnSangSoo');
+      font-display: swap;
+    }
+
+    .font-ahnsangsoo {
+      font-family: '안상수체', 'AhnSangSoo2012', 'AhnSangSoo', 'AGAhnSangSoo', 'Noto Sans KR', sans-serif !important;
+      letter-spacing: -0.02em;
+    }
+
+    :root {
+      --bg-color: #050505;
+      --grid-line: rgba(255, 255, 255, 0.08);
+      --mask-red: #D91E2A;
+      --mask-lime: #A3BD0D;
+      --mask-blue: #1A2BFF;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: #F4F4F0;
+      font-family: 'Noto Sans KR', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Editorial Background Grid */
+    .editorial-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+
+    /* 3D Perspective Stage */
+    .mask-stage {
+      perspective: 1400px;
+      transform-style: preserve-3d;
+    }
+
+    .mask-assembly {
+      position: relative;
+      width: min(88vw, 480px);
+      height: min(105vw, 560px);
+      transform-style: preserve-3d;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    /* Individual SVG Fragment Physics */
+    .mask-piece {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition:
+        transform 0.95s cubic-bezier(0.16, 1, 0.3, 1),
+        filter 0.35s ease,
+        opacity 0.35s ease;
+      will-change: transform, filter;
+      pointer-events: none;
+    }
+
+    .mask-piece svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .mask-piece-hit {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    /* Assembled Default Offsets */
+    .piece-red {
+      transform: translate3d(0, 0, 26px) rotate(0deg);
+    }
+    .piece-lime {
+      transform: translate3d(0, 0, 14px) rotate(0deg);
+    }
+    .piece-blue {
+      transform: translate3d(0, 0, 32px) rotate(0deg);
+    }
+
+    /* Deconstructed Exploded Offsets */
+    .is-deconstructed .piece-red {
+      transform: translate3d(-110px, -95px, 60px) rotate(-6deg) scale(0.92);
+    }
+    .is-deconstructed .piece-lime {
+      transform: translate3d(125px, -10px, 35px) rotate(5deg) scale(0.92);
+    }
+    .is-deconstructed .piece-blue {
+      transform: translate3d(-35px, 118px, 75px) rotate(-3deg) scale(0.92);
+    }
+
+    /* Mobile Explosion Adjustments */
+    @media (max-width: 640px) {
+      .is-deconstructed .piece-red {
+        transform: translate3d(-48px, -78px, 40px) rotate(-5deg) scale(0.84);
+      }
+      .is-deconstructed .piece-lime {
+        transform: translate3d(52px, -4px, 25px) rotate(4deg) scale(0.84);
+      }
+      .is-deconstructed .piece-blue {
+        transform: translate3d(-18px, 92px, 50px) rotate(-2deg) scale(0.84);
+      }
+    }
+
+    /* Hover Glow States in Deconstructed Mode */
+    .is-deconstructed .piece-red:hover {
+      filter: drop-shadow(0 0 28px rgba(217, 30, 42, 0.72));
+      transform: translate3d(-114px, -102px, 85px) rotate(-4deg) scale(0.97);
+    }
+    .is-deconstructed .piece-lime:hover {
+      filter: drop-shadow(0 0 28px rgba(163, 189, 13, 0.72));
+      transform: translate3d(130px, -14px, 65px) rotate(3deg) scale(0.97);
+    }
+    .is-deconstructed .piece-blue:hover {
+      filter: drop-shadow(0 0 28px rgba(26, 43, 255, 0.8));
+      transform: translate3d(-35px, 126px, 95px) rotate(-1deg) scale(0.97);
+    }
+
+    /* Technical Callout Node Animations */
+    .node-badge {
+      opacity: 0;
+      transform: scale(0.85) translateY(8px);
+      transition: opacity 0.45s ease 0.25s, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.25s;
+      pointer-events: none;
+    }
+    .is-deconstructed .node-badge {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      pointer-events: auto;
+    }
+
+    /* Dynamic Spotlight Overlay (상앙 · 하앙 lighting) */
+    .lighting-overlay {
+      background: radial-gradient(
+        circle at var(--spot-x, 50%) var(--spot-y, 35%),
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(255, 255, 255, 0.03) 30%,
+        rgba(0, 0, 0, 0.55) 75%
+      );
+      pointer-events: none;
+      transition: background 0.1s linear;
+    }
+
+    /* Custom Scrollbar for Editorial Drawer */
+    .editorial-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .editorial-scroll::-webkit-scrollbar-track {
+      background: #0A0A0B;
+    }
+    .editorial-scroll::-webkit-scrollbar-thumb {
+      background: #333;
+      border-radius: 4px;
+    }
+    .editorial-scroll::-webkit-scrollbar-thumb:hover {
+      background: #555;
+    }
+
+    /* Subtle pulse for CTA prompt */
+    @keyframes softPulse {
+      0%, 100% { opacity: 0.55; transform: translateY(0); }
+      50% { opacity: 1; transform: translateY(-2px); }
+    }
+    .pulse-prompt {
+      animation: softPulse 2.8s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="editorial-grid-bg text-paper selection:bg-maskRed selection:text-white">
+
+  <!-- =========================
+       MINIMAL TOP HEADER
+  ========================== -->
+  <header class="fixed top-0 left-0 right-0 z-40 border-b border-white/10 bg-obsidian/80 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="#hero-stage" class="font-display font-bold tracking-[0.2em] text-base sm:text-lg text-paper hover:text-maskRed transition-colors">
+          M.A.S.K
+        </a>
+        <span class="hidden sm:inline-block w-px h-4 bg-white/20"></span>
+        <span class="hidden sm:inline-block font-mono text-[10px] tracking-[0.18em] text-white/50 uppercase truncate">
+          DECONSTRUCTED ARCHIVE · 80P BOOK DESIGN
+        </span>
+      </div>
+
+      <nav class="flex items-center gap-2 sm:gap-5">
+        <a href="#hero-stage" class="hidden md:inline-block font-mono text-[11px] tracking-widest text-white/60 hover:text-white transition-colors">
+          ARCHIVE
+        </a>
+        <a href="#process-section" class="hidden md:inline-block font-mono text-[11px] tracking-widest text-white/60 hover:text-white transition-colors">
+          PROCESS &amp; GUESTBOOK
+        </a>
+        <button id="toggleModeBtn" type="button"
+          class="px-3 py-1.5 sm:px-4 sm:py-2 rounded-full border border-white/25 bg-white/5 hover:bg-white hover:text-obsidian font-mono text-[10px] sm:text-[11px] tracking-widest uppercase transition-all cursor-pointer">
+          DECONSTRUCT
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- =========================
+       STAGE 1 & 2: HERO MASK STAGE
+  ========================== -->
+  <section id="hero-stage" class="relative min-h-screen pt-16 flex flex-col items-center justify-center overflow-hidden px-4">
+    <!-- Ambient Dynamic Spotlight Layer -->
+    <div id="spotlightLayer" class="lighting-overlay fixed inset-0 z-0 opacity-90"></div>
+
+    <!-- Corner Editorial Metadata -->
+    <div class="hidden lg:flex fixed top-24 left-8 z-10 flex-col gap-1 font-mono text-[10px] tracking-[0.16em] text-white/40 pointer-events-none">
+      <span>PROJECT //  PROMPT D : SHOW AND TELL</span>
+      <span>BOOK // 80P </span>
+      <span>DESIGNER // PARK SANGJUNE</span>
+    </div>
+
+    <div class="hidden lg:flex fixed top-24 right-8 z-10 flex-col items-end gap-1 font-mono text-[10px] tracking-[0.16em] text-white/40 pointer-events-none">
+      <span>HONGIK UNIV. VCD</span>
+      <span>TYPOGRAPHY (3) · PROF. PARK YUSEON</span>
+      <span>STATE // <span id="stateReadout" class="text-white/80">ASSEMBLED</span></span>
+    </div>
+
+    <!-- Live Angle HUD (상앙·하앙) -->
+    <div class="relative z-20 mb-4 sm:mb-6 text-center pointer-events-none">
+      <div class="inline-flex items-center gap-3 px-4 py-1.5 rounded-full border border-white/15 bg-black/50 backdrop-blur-sm">
+        <span id="angleDot" class="w-2 h-2 rounded-full bg-white/60 transition-colors"></span>
+        <span id="angleHud" class="font-mono text-[11px] sm:text-xs tracking-wider text-white/80">
+          PITCH: +0.0° [중립 · 정면의 응시]
+        </span>
+      </div>
+    </div>
+
+    <!-- Centerpiece: Interactive Layered SVG Hahoetal -->
+    <div class="mask-stage relative z-20 flex items-center justify-center my-2">
+      <div id="maskAssembly" class="mask-assembly" role="button" aria-label="하회탈 클릭하여 해체하기" tabindex="0">
+
+        <!-- Technical Explosion Hairlines SVG (Visible when deconstructed) -->
+        <svg id="calloutLines" viewBox="0 0 480 560" class="absolute inset-0 w-full h-full pointer-events-none opacity-0 transition-opacity duration-500">
+          <line x1="240" y1="260" x2="115" y2="105" stroke="rgba(217,30,42,0.5)" stroke-width="1" stroke-dasharray="4 4" />
+          <line x1="240" y1="260" x2="385" y2="250" stroke="rgba(163,189,13,0.5)" stroke-width="1" stroke-dasharray="4 4" />
+          <line x1="240" y1="260" x2="210" y2="455" stroke="rgba(26,43,255,0.55)" stroke-width="1" stroke-dasharray="4 4" />
+          <circle cx="240" cy="260" r="3" fill="#F4F4F0" opacity="0.6" />
+          <circle cx="240" cy="260" r="24" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
+        </svg>
+
+        <!-- PIECE 01: Crimson Red (#D91E2A) — Forehead & Eyebrows -->
+        <div id="pieceRed" class="mask-piece piece-red" data-piece="red">
+          <svg viewBox="0 0 480 560" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g class="mask-piece-hit" data-open="red">
+              <!-- Outer Forehead Silhouette with sharp avant-garde cut -->
+              <path d="M126 196 C122 122 168 62 240 58 C312 62 358 122 354 196 C322 184 282 178 240 178 C198 178 158 184 126 196 Z"
+                    fill="#D91E2A" fill-opacity="0.92" stroke="#FF6B73" stroke-width="1.2" />
+              <!-- Sculptural Forehead Wrinkles (Yangban-tal characteristic curves) -->
+              <path d="M174 114 C205 98 275 98 306 114" stroke="#050505" stroke-width="4" stroke-linecap="round" opacity="0.55" />
+              <path d="M164 138 C202 122 278 122 316 138" stroke="#050505" stroke-width="3.2" stroke-linecap="round" opacity="0.45" />
+              <!-- Asymmetric Curved Eyebrows -->
+              <path d="M148 168 C176 146 212 148 228 166" stroke="#050505" stroke-width="9" stroke-linecap="round" />
+              <path d="M252 164 C272 144 306 146 332 169" stroke="#050505" stroke-width="9" stroke-linecap="round" />
+              <!-- Slit Asymmetric Eyes -->
+              <path d="M158 190 C178 176 206 178 220 190 C204 196 178 196 158 190 Z" fill="#050505" />
+              <path d="M260 189 C278 176 306 178 322 191 C304 196 278 196 260 189 Z" fill="#050505" />
+              <!-- Technical Registration Crosshair -->
+              <path d="M240 44 V66 M229 55 H251" stroke="rgba(255,255,255,0.45)" stroke-width="1" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- PIECE 02: Acid Lime / Chartreuse (#A3BD0D) — Nose & Cheekbones -->
+        <div id="pieceLime" class="mask-piece piece-lime" data-piece="lime">
+          <svg viewBox="0 0 480 560" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g class="mask-piece-hit" data-open="lime">
+              <!-- Cheekbones & Midface Volume -->
+              <path d="M116 204 C156 192 198 188 240 188 C282 188 324 192 364 204 C372 268 352 332 320 364 C290 342 266 336 240 336 C214 336 190 342 160 364 C128 332 108 268 116 204 Z"
+                    fill="#A3BD0D" fill-opacity="0.92" stroke="#DDF255" stroke-width="1.2" />
+              <!-- Asymmetric Nose Bridge (Hahoetal signature) -->
+              <path d="M236 194 L254 278 C258 296 244 308 228 302 C214 297 216 282 224 272"
+                    stroke="#050505" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity="0.82" />
+              <path d="M222 288 C228 296 248 296 254 286" stroke="#050505" stroke-width="4" stroke-linecap="round" />
+              <!-- Deep Smile Folds (Cheek Creases) -->
+              <path d="M146 252 C142 292 168 318 192 328" stroke="#050505" stroke-width="6.5" stroke-linecap="round" opacity="0.72" />
+              <path d="M334 252 C338 292 312 318 288 328" stroke="#050505" stroke-width="6.5" stroke-linecap="round" opacity="0.72" />
+              <!-- Cheek Highlight Planes -->
+              <ellipse cx="176" cy="248" rx="22" ry="11" fill="#F4F4F0" opacity="0.18" transform="rotate(-12 176 248)" />
+              <ellipse cx="304" cy="248" rx="22" ry="11" fill="#F4F4F0" opacity="0.18" transform="rotate(12 304 248)" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- PIECE 03: Deep Electric Blue (#1A2BFF) — Separated Jawbone (하악골) -->
+        <div id="pieceBlue" class="mask-piece piece-blue" data-piece="blue">
+          <svg viewBox="0 0 480 560" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g class="mask-piece-hit" data-open="blue">
+              <!-- Hinge Cut Line indicating separation from upper mask -->
+              <path d="M158 372 C192 346 288 346 322 372" stroke="#9EA8FF" stroke-width="1.5" stroke-dasharray="6 4" />
+              <!-- Sculpted Jawbone Piece -->
+              <path d="M156 376 C192 350 288 350 324 376 C318 442 288 492 240 498 C192 492 162 442 156 376 Z"
+                    fill="#1A2BFF" fill-opacity="0.94" stroke="#7584FF" stroke-width="1.2" />
+              <!-- Open Laughing Mouth Shadow -->
+              <path d="M196 382 C218 408 262 408 284 382 C264 374 216 374 196 382 Z" fill="#050505" />
+              <!-- Stylized Beard / Chin Grooves -->
+              <path d="M240 426 V478" stroke="#050505" stroke-width="5" stroke-linecap="round" opacity="0.55" />
+              <path d="M222 434 L218 468" stroke="#050505" stroke-width="3.5" stroke-linecap="round" opacity="0.4" />
+              <path d="M258 434 L262 468" stroke="#050505" stroke-width="3.5" stroke-linecap="round" opacity="0.4" />
+              <!-- Joint Anchor Nodes -->
+              <circle cx="164" cy="382" r="4.5" fill="#F4F4F0" />
+              <circle cx="316" cy="382" r="4.5" fill="#F4F4F0" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- CALLOUT NODE BADGES (Interactive shortcuts when deconstructed) -->
+        <button type="button" data-open="red"
+          class="node-badge font-ahnsangsoo absolute -top-2 -left-2 sm:-left-16 px-3 py-2 rounded-lg border border-maskRed/60 bg-black/85 backdrop-blur-md text-left hover:bg-maskRed hover:text-white transition-all cursor-pointer shadow-lg">
+          <div class="font-mono text-[10px] tracking-widest text-maskRed group-hover:text-white">01 · CH 1 &amp; 2</div>
+          <div class="text-xs font-medium mt-0.5 whitespace-nowrap">이마 · 눈썹 조각</div>
+        </button>
+
+        <button type="button" data-open="lime"
+          class="node-badge font-ahnsangsoo absolute top-1/2 -right-2 sm:-right-24 -translate-y-1/2 px-3 py-2 rounded-lg border border-maskLime/60 bg-black/85 backdrop-blur-md text-left hover:bg-maskLime hover:text-black transition-all cursor-pointer shadow-lg">
+          <div class="font-mono text-[10px] tracking-widest text-maskLime">02 · CH 3 &amp; 4</div>
+          <div class="text-xs font-medium mt-0.5 whitespace-nowrap">코 · 광대 조각</div>
+        </button>
+
+        <button type="button" data-open="blue"
+          class="node-badge font-ahnsangsoo absolute -bottom-4 left-1/2 -translate-x-1/2 px-3 py-2 rounded-lg border border-maskBlue/70 bg-black/85 backdrop-blur-md text-left hover:bg-maskBlue hover:text-white transition-all cursor-pointer shadow-lg">
+          <div class="font-mono text-[10px] tracking-widest text-[#7E8BFF]">03 · CH 5 &amp; 6</div>
+          <div class="text-xs font-medium mt-0.5 whitespace-nowrap">분리된 턱 (하악골)</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Interactive Prompt & Quick Hint -->
+    <div class="relative z-20 mt-8 sm:mt-10 text-center">
+      <p id="stagePrompt" class="pulse-prompt font-ahnsangsoo text-xs sm:text-sm tracking-[0.12em] text-white/80">
+        탈을 클릭하여 해체하세요 (CLICK TO DECONSTRUCT)
+      </p>
+      <p class="mt-2 text-xs text-white/40 max-w-md mx-auto leading-relaxed">
+        커서를 움직여 하회탈의 <span class="text-white/70">상앙(시름)·하앙(웃음)</span> 각도 변화를 체험하고, 해체된 각 조각을 눌러 6개의 챕터 아카이브를 탐색하세요.
+      </p>
+    </div>
+
+    <!-- Scroll Indicator -->
+    <a href="#process-section" class="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-1 text-white/35 hover:text-white/80 transition-colors">
+      <span class="font-mono text-[9px] tracking-[0.25em]">SCROLL</span>
+      <span class="w-px h-6 bg-current"></span>
+    </a>
+  </section>
+
+  <!-- =========================
+       STAGE 3: CHAPTER MAPPING DRAWER
+  ========================== -->
+  <div id="drawerBackdrop" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+  <aside id="chapterDrawer" aria-hidden="true"
+    class="font-ahnsangsoo fixed top-0 right-0 z-50 h-full w-full max-w-xl bg-[#0A0A0B] border-l border-white/15 transform translate-x-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] flex flex-col shadow-2xl">
+    <!-- Drawer Header -->
+    <div class="px-6 py-5 border-b border-white/10 flex items-start justify-between gap-4">
+      <div>
+        <div id="drawerKicker" class="font-mono text-[11px] tracking-[0.2em] uppercase mb-1">01 · CRIMSON FRAGMENT</div>
+        <h2 id="drawerTitle" class="font-ahnsangsoo text-xl sm:text-2xl font-bold text-paper leading-tight">이마 · 눈썹 조각</h2>
+      </div>
+      <button id="closeDrawerBtn" type="button" aria-label="닫기"
+        class="p-2 rounded-full border border-white/15 hover:bg-white hover:text-black transition-colors cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Chapter Switch Tabs -->
+    <div id="drawerTabs" class="px-6 pt-4 flex gap-2 border-b border-white/10"></div>
+
+    <!-- Drawer Scrollable Content -->
+    <div id="drawerContent" class="font-ahnsangsoo editorial-scroll flex-1 overflow-y-auto px-6 py-6 space-y-6"></div>
+
+    <!-- Drawer Footer Navigation -->
+    <div class="px-6 py-4 border-t border-white/10 flex items-center justify-between bg-black/40">
+      <button id="prevPieceBtn" type="button"
+        class="font-ahnsangsoo text-xs tracking-wider text-white/60 hover:text-white transition-colors cursor-pointer">
+        ← 이전 조각
+      </button>
+      <span id="drawerIndexLabel" class="font-mono text-[10px] tracking-widest text-white/40">01 / 03</span>
+      <button id="nextPieceBtn" type="button"
+        class="font-ahnsangsoo text-xs tracking-wider text-white/60 hover:text-white transition-colors cursor-pointer">
+        다음 조각 →
+      </button>
+    </div>
+  </aside>
+
+  <!-- =========================
+       STAGE 4: SHOW & TELL DOCUMENTATION
+  ========================== -->
+  <main id="process-section" class="relative z-10 border-t border-white/10 bg-[#070708]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 py-20 sm:py-28 space-y-16">
+
+      <!-- 4.1 Clean Header (Weekly activity cards removed) -->
+      <section>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 border-b border-white/10">
+          <div>
+            <p class="font-mono text-xs tracking-[0.2em] text-maskRed mb-2">SHOW &amp; TELL // PROCESS DOCUMENTATION</p>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-paper">15주간의 리서치와 출판 아카이브</h2>
+          </div>
+          <p class="font-mono text-xs text-white/45 tracking-wider">ALTERNATIVE PUBLISHING · 80P BOOK</p>
+        </div>
+      </section>
+
+      <!-- 4.2 Book Specifications / Colophon Card -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <div class="lg:col-span-5 p-8 rounded-2xl border border-white/15 bg-white/[0.02] flex flex-col justify-between">
+          <div>
+            <p class="font-mono text-[11px] tracking-[0.2em] text-white/45 mb-3">HEAD TITLE</p>
+            <h3 class="font-display text-3xl sm:text-4xl italic font-bold text-paper mb-6">M.A.S.K</h3>
+            <dl class="space-y-3 text-sm border-t border-white/10 pt-5">
+              <div class="flex justify-between gap-4 border-b border-white/5 pb-2">
+                <dt class="font-mono text-xs text-white/45">BINDING</dt>
+                <dd class="text-right font-medium">80p 무선제본</dd>
+              </div>
+              <div class="flex justify-between gap-4 border-b border-white/5 pb-2">
+                <dt class="font-mono text-xs text-white/45">COURSE</dt>
+                <dd class="text-right font-medium">Typography (3)</dd>
+              </div>
+              <div class="flex justify-between gap-4 border-b border-white/5 pb-2">
+                <dt class="font-mono text-xs text-white/45">DESIGNER</dt>
+                <dd class="text-right font-medium">Park Sangjune (박상준)</dd>
+              </div>
+              <div class="flex justify-between gap-4 border-b border-white/5 pb-2">
+                <dt class="font-mono text-xs text-white/45">INSTRUCTOR</dt>
+                <dd class="text-right font-medium">Prof. Park Yuseon (박유선 교수님)</dd>
+              </div>
+              <div class="flex justify-between gap-4">
+                <dt class="font-mono text-xs text-white/45">AFFILIATION</dt>
+                <dd class="text-right font-medium">Hongik University<br/><span class="text-xs text-white/60">College of Fine Arts, VISUAL COMMUNICATION DESIGN</span></dd>
+              </div>
+            </dl>
+          </div>
+          <div class="mt-8 flex items-center gap-2">
+            <span class="w-4 h-4 rounded-sm bg-maskRed" title="Crimson Red #D91E2A"></span>
+            <span class="w-4 h-4 rounded-sm bg-maskLime" title="Acid Lime #A3BD0D"></span>
+            <span class="w-4 h-4 rounded-sm bg-maskBlue" title="Electric Blue #1A2BFF"></span>
+            <span class="ml-2 font-mono text-[10px] tracking-widest text-white/40">PALETTE</span>
+          </div>
+        </div>
+
+        <!-- 4.3 Interactive Guestbook -->
+        <div id="guestbook" class="lg:col-span-7 p-8 rounded-2xl border border-white/15 bg-black/60 flex flex-col justify-between">
+          <div>
+            <p class="font-mono text-[11px] tracking-[0.2em] text-maskLime mb-2">INTRODUCE YOURSELF</p>
+            <h3 class="font-serif text-2xl sm:text-3xl font-bold text-paper leading-snug">
+              오늘, 지금 당신이 쓰고 있는<br />가면은 무엇인가요?
+            </h3>
+            <p class="text-xs sm:text-sm text-white/55 mt-3 leading-relaxed">
+              책의 마지막 참여 페이지와 이어지는 디지털 방명록입니다. 오늘 당신의 페르소나를 한 문장으로 남겨주세요.
+            </p>
+
+            <form id="guestbookForm" class="mt-6 space-y-4">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono text-[10px] tracking-widest text-white/45 mr-2">MASK COLOR :</span>
+                <label class="cursor-pointer">
+                  <input type="radio" name="maskColor" value="red" class="sr-only peer" checked />
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-white/15 text-xs peer-checked:border-maskRed peer-checked:bg-maskRed/20 transition-all">
+                    <span class="w-2 h-2 rounded-full bg-maskRed"></span>Crimson
+                  </span>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="maskColor" value="lime" class="sr-only peer" />
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-white/15 text-xs peer-checked:border-maskLime peer-checked:bg-maskLime/20 transition-all">
+                    <span class="w-2 h-2 rounded-full bg-maskLime"></span>Lime
+                  </span>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="maskColor" value="blue" class="sr-only peer" />
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-white/15 text-xs peer-checked:border-maskBlue peer-checked:bg-maskBlue/25 transition-all">
+                    <span class="w-2 h-2 rounded-full bg-maskBlue"></span>Blue
+                  </span>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="maskColor" value="white" class="sr-only peer" />
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-white/15 text-xs peer-checked:border-white peer-checked:bg-white/15 transition-all">
+                    <span class="w-2 h-2 rounded-full bg-paper"></span>White
+                  </span>
+                </label>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input id="gbName" type="text" placeholder="이름 또는 익명의 가면"
+                  class="sm:col-span-1 px-4 py-3 rounded-lg bg-white/5 border border-white/15 text-sm text-paper placeholder:text-white/30 focus:outline-none focus:border-white/50" />
+                <input id="gbMessage" type="text" required placeholder="오늘 내가 쓴 가면에 대한 한 문장..."
+                  class="sm:col-span-2 px-4 py-3 rounded-lg bg-white/5 border border-white/15 text-sm text-paper placeholder:text-white/30 focus:outline-none focus:border-white/50" />
+              </div>
+
+              <div class="flex justify-end">
+                <button type="submit"
+                  class="px-5 py-2.5 rounded-lg bg-paper text-obsidian font-mono text-xs font-semibold tracking-widest uppercase hover:bg-maskLime transition-colors cursor-pointer">
+                  기록 남기기 (POST)
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Guestbook Entries Masonry Grid -->
+      <section>
+        <div class="flex items-center justify-between mb-6">
+          <span class="font-mono text-xs tracking-[0.2em] text-white/50">COLLECTED PERSONAS (<span id="gbCount">0</span>)</span>
+          <span class="font-mono text-[10px] tracking-widest text-white/30">LOCAL ARCHIVE</span>
+        </div>
+        <div id="gbGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="border-t border-white/10 py-8 px-4 sm:px-8 text-center">
+    <p class="font-mono text-[11px] tracking-[0.16em] text-white/40">
+      © 2026 PARK SANGJUNE · M.A.S.K DECONSTRUCTED WEB · HONGIK UNIVERSITY VISUAL COMMUNICATION DESIGN
+    </p>
+  </footer>
+
+  <!-- =========================
+       INTERACTIVE LOGIC
+  ========================== -->
+  <script>
+    (function () {
+      /* -----------------------------------------
+       * 1. ARCHIVE CONTENT DATA (Chapters 1–6)
+       * ----------------------------------------- */
+      const PIECE_ORDER = ['red', 'lime', 'blue'];
+
+      const ARCHIVE_DATA = {
+        red: {
+          index: '01 / 03',
+          kicker: '01 · CRIMSON FRAGMENT',
+          accent: '#D91E2A',
+          title: '이마 · 눈썹 조각',
+          chapters: [
+            {
+              tabLabel: 'Chapter 1 · 한반도의 탈춤',
+              heading: '전통과 해학: 한반도의 탈춤',
+              subtitle: '처용가, 안동 하회탈의 하악골 분리와 비대칭의 미학',
+              quote: '“양반, 너희도 이 굿이나 보고 떡이나 먹어라.” — 봉산탈춤 말뚝이 재담 중',
+              body: '한국의 탈은 신을 맞이하고 액을 쫓는 주술적 의례에서 출발해, 조선 후기 민중의 날카로운 풍자와 해학을 담는 매체로 진화했습니다. 특히 안동 하회탈(양반탈)은 턱(하악골)이 분리된 독창적인 구조와 좌우 비대칭 조형 덕분에, 탈을 쓴 이가 고개를 숙이거나(상앙) 젖히는(하앙) 각도 변화만으로 시름과 웃음의 표정을 동시에 빚어냅니다.',
+              tags: ['처용가', '하회탈', '하악골 분리', '상앙·하앙', '봉산탈춤', '말뚝이']
+            },
+            {
+              tabLabel: 'Chapter 2 · 동아시아의 가면',
+              heading: '정적과 신비: 동아시아의 가면',
+              subtitle: '일본 노멘(能面)의 유겐(幽玄)과 중국 변검·검보의 색채 상징',
+              quote: '“빛을 비추면 웃고(테라스), 그림자를 드리우면 운다(쿠모라스).”',
+              body: '일본의 전통 가면극 노(能, Noh)의 가면인 노멘은 극도로 절제된 중립적 표정 속에 깊은 감정의 여백(유겐, 幽玄)을 숨깁니다. 반면 중국의 나희와 천극의 변검(變臉)은 찰나의 순간에 얼굴을 바꾸며 인물의 내면 전환을 극대화하고, 경극 검보(臉譜)는 붉은색(충의), 흰색(간교), 검은색(강직)의 색채 문법으로 캐릭터의 성격을 즉각 선언합니다.',
+              tags: ['노(能)', '노멘', '유겐(幽玄)', '테라스/쿠모라스', '변검', '경극 검보']
+            }
+          ]
+        },
+        lime: {
+          index: '02 / 03',
+          kicker: '02 · ACID LIME FRAGMENT',
+          accent: '#A3BD0D',
+          title: '코 · 광대 조각',
+          chapters: [
+            {
+              tabLabel: 'Chapter 3 · 유럽의 가면무도회',
+              heading: '해방과 가면무도회: 이탈리아와 유럽',
+              subtitle: '베네치아 카니발의 익명성과 코메디아 들라르테',
+              quote: '“가면이 계급의 경계를 지우는 밤, 도시는 거대한 무대가 된다.”',
+              body: '베네치아 카니발의 바우타(Bauta), 볼토(Volto), 모레타(Moreta)는 신분과 성별을 잠시 지워버리고 모두에게 동등한 익명의 자유를 허락했습니다. 이탈리아 즉흥 희극 코메디아 들라르테에서는 아를레키노와 판탈로네처럼 고정된 유형의 가면을 통해 권력과 욕망을 유쾌하게 비틀었습니다.',
+              tags: ['베네치아 카니발', '바우타', '볼토', '모레타', '코메디아 들라르테', '아를레키노']
+            },
+            {
+              tabLabel: 'Chapter 4 · 숨긴다',
+              heading: '마스크의 해석: 숨긴다',
+              subtitle: '사물에서 개념으로 확장된 은폐의 미학과 한국 현대문학',
+              quote: '“우물 속에는 달이 밝고 구름이 흐르고 하늘이 펼치고… 한 사나이가 있습니다.” — 윤동주 〈자화상〉',
+              body: '물리적인 탈을 넘어 ‘숨긴다’는 행위는 인간이 자아를 보호하고 응시하는 방식 그 자체입니다. 윤동주 〈자화상〉 속 우물과 이상 〈날개〉의 분열된 자아, 최인훈 《구운몽》의 중층적 정체성은 언어와 시선을 통해 자신의 민낯을 감추고 동시에 드러내는 문학적 페르소나를 보여줍니다.',
+              tags: ['은폐의 미학', '윤동주 자화상', '이상 날개', '구운몽', '실험 타이포그래피']
+            }
+          ]
+        },
+        blue: {
+          index: '03 / 03',
+          kicker: '03 · ELECTRIC BLUE FRAGMENT',
+          accent: '#1A2BFF',
+          title: '분리된 턱 (하악골)',
+          chapters: [
+            {
+              tabLabel: 'Chapter 5 · 창작물 속 마스크',
+              heading: '창작물 속 마스크와 가면',
+              subtitle: '오페라의 유령, 조커, 다스 베이더, 그리고 엘사의 장갑',
+              quote: '“가면을 얹는 순간, 억눌렸던 또 다른 내가 말을 걸기 시작한다.”',
+              body: '대중문화에서 가면은 단순한 소품이 아니라 인물의 트라우마와 욕망의 외화입니다. 《오페라의 유령》 에릭의 하얀 반가면, 《마스크》의 초현실적 광기, 다스 베이더와 조커의 양면적 정체성, 그리고 감정을 통제하기 위해 낀 《겨울왕국》 엘사의 장갑까지 — 무엇을 가릴 것인가는 곧 무엇을 두려워하는가를 말해줍니다.',
+              tags: ['오페라의 유령', '마스크', '조커', '다스 베이더', '겨울왕국 엘사', '에반게리온']
+            },
+            {
+              tabLabel: 'Chapter 6 · 페르소나와 익명성',
+              heading: '현대 사회의 페르소나 & 익명성',
+              subtitle: '칼 융의 페르소나 이론과 디지털 광장의 아바타',
+              quote: '“가면을 자신의 진짜 얼굴이라고 믿는 순간, 비극은 시작된다.”',
+              body: '심리학자 칼 융이 명명한 페르소나(Persona)는 사회와 관계를 맺기 위한 필수적인 인터페이스이지만, 자아와 가면이 동일시될 때 내면의 그림자는 깊어집니다. 오늘날 SNS의 큐레이션된 프로필과 익명 아바타는 우리에게 자유를 주는 동시에 새로운 형태의 가면무도회를 열고 있습니다.',
+              tags: ['칼 융', '페르소나', '동일시의 비극', 'SNS 자아', '디지털 익명성', '에필로그']
+            }
+          ]
+        }
+      };
+
+      /* -----------------------------------------
+       * 2. DOM REFERENCES & STATE
+       * ----------------------------------------- */
+      const maskAssembly = document.getElementById('maskAssembly');
+      const spotlightLayer = document.getElementById('spotlightLayer');
+      const calloutLines = document.getElementById('calloutLines');
+      const angleHud = document.getElementById('angleHud');
+      const angleDot = document.getElementById('angleDot');
+      const stateReadout = document.getElementById('stateReadout');
+      const toggleModeBtn = document.getElementById('toggleModeBtn');
+      const stagePrompt = document.getElementById('stagePrompt');
+
+      // Drawer
+      const chapterDrawer = document.getElementById('chapterDrawer');
+      const drawerBackdrop = document.getElementById('drawerBackdrop');
+      const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+      const drawerKicker = document.getElementById('drawerKicker');
+      const drawerTitle = document.getElementById('drawerTitle');
+      const drawerTabs = document.getElementById('drawerTabs');
+      const drawerContent = document.getElementById('drawerContent');
+      const drawerIndexLabel = document.getElementById('drawerIndexLabel');
+      const prevPieceBtn = document.getElementById('prevPieceBtn');
+      const nextPieceBtn = document.getElementById('nextPieceBtn');
+
+      let isDeconstructed = false;
+      let activePieceKey = 'red';
+      let activeTabIndex = 0;
+
+      /* -----------------------------------------
+       * 3. 3D TILT & LIGHTING (상앙 · 하앙)
+       * ----------------------------------------- */
+      function updateTilt(clientX, clientY) {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const nx = (clientX / vw - 0.5) * 2; // -1 to 1
+        const ny = (clientY / vh - 0.5) * 2; // -1 to 1
+
+        const rotateY = nx * 16;
+        const rotateX = -ny * 14;
+        const pitchVal = (ny * 8.5).toFixed(1);
+
+        // Apply subtle tilt even when deconstructed (dampened)
+        const factor = isDeconstructed ? 0.35 : 1;
+        maskAssembly.style.transform = `rotateX(${rotateX * factor}deg) rotateY(${rotateY * factor}deg)`;
+
+        // Update dynamic spotlight overlay
+        const spotX = 50 + nx * 35;
+        const spotY = 38 + ny * 35;
+        spotlightLayer.style.setProperty('--spot-x', `${spotX}%`);
+        spotlightLayer.style.setProperty('--spot-y', `${spotY}%`);
+
+        // Update HUD text according to 상앙/하앙 angle
+        if (ny > 0.16) {
+          angleHud.textContent = `PITCH: +${pitchVal}° [하앙 · 웃음의 각도]`;
+          angleDot.style.backgroundColor = '#A3BD0D';
+        } else if (ny < -0.16) {
+          angleHud.textContent = `PITCH: ${pitchVal}° [상앙 · 시름의 각도]`;
+          angleDot.style.backgroundColor = '#D91E2A';
+        } else {
+          angleHud.textContent = `PITCH: ${pitchVal >= 0 ? '+' : ''}${pitchVal}° [중립 · 정면의 응시]`;
+          angleDot.style.backgroundColor = '#F4F4F0';
+        }
+      }
+
+      window.addEventListener('mousemove', (e) => {
+        if (window.scrollY < window.innerHeight) {
+          updateTilt(e.clientX, e.clientY);
+        }
+      });
+
+      /* -----------------------------------------
+       * 4. DECONSTRUCT / ASSEMBLE TOGGLE
+       * ----------------------------------------- */
+      function setDeconstructed(nextState) {
+        isDeconstructed = nextState;
+        maskAssembly.classList.toggle('is-deconstructed', isDeconstructed);
+        calloutLines.style.opacity = isDeconstructed ? '1' : '0';
+
+        if (isDeconstructed) {
+          stateReadout.textContent = 'DECONSTRUCTED';
+          toggleModeBtn.textContent = 'ASSEMBLE';
+          stagePrompt.textContent = '해체된 조각(01~03)을 클릭하여 아카이브를 탐색하세요';
+        } else {
+          stateReadout.textContent = 'ASSEMBLED';
+          toggleModeBtn.textContent = 'DECONSTRUCT';
+          stagePrompt.textContent = '탈을 클릭하여 해체하세요 (CLICK TO DECONSTRUCT)';
+        }
+      }
+
+      toggleModeBtn.addEventListener('click', () => {
+        setDeconstructed(!isDeconstructed);
+      });
+
+      maskAssembly.addEventListener('click', (e) => {
+        const hitTarget = e.target.closest('[data-open]');
+        if (!isDeconstructed) {
+          setDeconstructed(true);
+          return;
+        }
+        if (hitTarget) {
+          e.stopPropagation();
+          openDrawer(hitTarget.getAttribute('data-open'), 0);
+        }
+      });
+
+      maskAssembly.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setDeconstructed(!isDeconstructed);
+        }
+      });
+
+      /* -----------------------------------------
+       * 5. EDITORIAL CHAPTER DRAWER
+       * ----------------------------------------- */
+      function renderDrawer() {
+        const data = ARCHIVE_DATA[activePieceKey];
+        const ch = data.chapters[activeTabIndex];
+
+        drawerKicker.textContent = data.kicker;
+        drawerKicker.style.color = data.accent === '#1A2BFF' ? '#7E8BFF' : data.accent;
+        drawerTitle.textContent = data.title;
+        drawerIndexLabel.textContent = data.index;
+
+        // Render Tabs
+        drawerTabs.innerHTML = data.chapters.map((item, idx) => {
+          const isActive = idx === activeTabIndex;
+          return `
+            <button type="button" data-tab="${idx}"
+              class="pb-3 px-1 mr-4 text-xs sm:text-sm font-medium border-b-2 transition-colors cursor-pointer ${
+                isActive ? 'text-paper' : 'text-white/40 border-transparent hover:text-white/75'
+              }"
+              style="${isActive ? `border-color:${data.accent}` : ''}">
+              ${item.tabLabel}
+            </button>
+          `;
+        }).join('');
+
+        drawerTabs.querySelectorAll('[data-tab]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeTabIndex = Number(btn.getAttribute('data-tab'));
+            renderDrawer();
+          });
+        });
+
+        // Render Body Content
+        drawerContent.innerHTML = `
+          <div class="space-y-2">
+            <h3 class="font-ahnsangsoo text-xl sm:text-2xl font-bold text-paper">${ch.heading}</h3>
+            <p class="font-ahnsangsoo text-xs sm:text-sm text-white/55">${ch.subtitle}</p>
+          </div>
+
+          <blockquote class="font-ahnsangsoo p-4 rounded-xl border-l-2 bg-white/[0.03] text-sm sm:text-base text-white/90 leading-relaxed"
+            style="border-color:${data.accent}">
+            ${ch.quote}
+          </blockquote>
+
+          <p class="font-ahnsangsoo text-sm sm:text-[15px] text-white/80 leading-8 font-normal">
+            ${ch.body}
+          </p>
+
+          <div class="pt-4 border-t border-white/10">
+            <div class="font-mono text-[10px] tracking-[0.2em] text-white/40 mb-3">ARCHIVE KEYWORDS</div>
+            <div class="flex flex-wrap gap-2">
+              ${ch.tags.map((tag) => `
+                <span class="font-ahnsangsoo px-2.5 py-1 rounded-full border border-white/15 bg-white/[0.04] text-xs text-white/80">
+                  #${tag}
+                </span>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function openDrawer(pieceKey, tabIdx = 0) {
+        activePieceKey = pieceKey;
+        activeTabIndex = tabIdx;
+        renderDrawer();
+        chapterDrawer.classList.remove('translate-x-full');
+        chapterDrawer.setAttribute('aria-hidden', 'false');
+        drawerBackdrop.classList.remove('opacity-0', 'pointer-events-none');
+      }
+
+      function closeDrawer() {
+        chapterDrawer.classList.add('translate-x-full');
+        chapterDrawer.setAttribute('aria-hidden', 'true');
+        drawerBackdrop.classList.add('opacity-0', 'pointer-events-none');
+      }
+
+      closeDrawerBtn.addEventListener('click', closeDrawer);
+      drawerBackdrop.addEventListener('click', closeDrawer);
+
+      prevPieceBtn.addEventListener('click', () => {
+        const idx = PIECE_ORDER.indexOf(activePieceKey);
+        const prevKey = PIECE_ORDER[(idx - 1 + PIECE_ORDER.length) % PIECE_ORDER.length];
+        openDrawer(prevKey, 0);
+      });
+
+      nextPieceBtn.addEventListener('click', () => {
+        const idx = PIECE_ORDER.indexOf(activePieceKey);
+        const nextKey = PIECE_ORDER[(idx + 1) % PIECE_ORDER.length];
+        openDrawer(nextKey, 0);
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeDrawer();
+      });
+
+      /* -----------------------------------------
+       * 6. PERSISTENT GUESTBOOK (localStorage)
+       * ----------------------------------------- */
+      const STORAGE_KEY = 'mask_archive_guestbook_v1';
+      const COLOR_MAP = {
+        red: { hex: '#D91E2A', label: 'CRIMSON' },
+        lime: { hex: '#A3BD0D', label: 'LIME' },
+        blue: { hex: '#1A2BFF', label: 'BLUE' },
+        white: { hex: '#F4F4F0', label: 'WHITE' }
+      };
+
+      const DEFAULT_ENTRIES = [
+        {
+          name: '연세대 빵도둑',
+          color: 'red',
+          message: '아무렇지 않은 척 웃으며 과제 발표를 준비하는 침착함의 가면.',
+          date: '2026.12.17'
+        },
+        {
+          name: '홍익대 물감도둑',
+          color: 'blue',
+          message: 'SNS에서는 부지런한 기록자, 현실에서는 이불 밖이 두려운 내향인의 가면.',
+          date: '2026.12.17'
+        },
+        {
+          name: '박상준',
+          color: 'lime',
+          message: '종이책 80페이지를 끝내고 나서야 비로소 내려놓을 수 있었던 완벽주의의 가면.',
+          date: '2026.12.18'
+        }
+      ];
+
+      function loadEntries() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : DEFAULT_ENTRIES;
+        } catch (err) {
+          return DEFAULT_ENTRIES;
+        }
+      }
+
+      function saveEntries(entries) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+        } catch (err) {
+          // Ignore storage quota issues
+        }
+      }
+
+      const gbGrid = document.getElementById('gbGrid');
+      const gbCount = document.getElementById('gbCount');
+      const guestbookForm = document.getElementById('guestbookForm');
+      const gbName = document.getElementById('gbName');
+      const gbMessage = document.getElementById('gbMessage');
+
+      function renderGuestbook() {
+        const entries = loadEntries();
+        gbCount.textContent = entries.length;
+        gbGrid.innerHTML = entries.map((entry) => {
+          const colorInfo = COLOR_MAP[entry.color] || COLOR_MAP.white;
+          return `
+            <article class="p-5 rounded-xl border border-white/12 bg-white/[0.025] flex flex-col justify-between gap-4 hover:border-white/30 transition-colors">
+              <p class="text-sm text-paper/90 leading-relaxed font-light">“${entry.message.replace(/</g, '&lt;')}”</p>
+              <div class="flex items-center justify-between pt-3 border-t border-white/10">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full" style="background:${colorInfo.hex}"></span>
+                  <span class="font-mono text-[11px] text-white/75">${entry.name.replace(/</g, '&lt;')}</span>
+                </div>
+                <span class="font-mono text-[10px] text-white/35">${entry.date}</span>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      guestbookForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const message = gbMessage.value.trim();
+        if (!message) return;
+
+        const name = gbName.value.trim() || '익명의 가면';
+        const colorInput = document.querySelector('input[name="maskColor"]:checked');
+        const color = colorInput ? colorInput.value : 'white';
+        const now = new Date();
+        const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
+
+        const entries = loadEntries();
+        entries.unshift({ name, color, message, date: dateStr });
+        saveEntries(entries);
+        renderGuestbook();
+
+        gbName.value = '';
+        gbMessage.value = '';
+      });
+
+      // Initialize on load
+      window.addEventListener('load', () => {
+        renderGuestbook();
+      });
+    })();
+  </script>
+</body>
+</html>
